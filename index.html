@@ -159,31 +159,65 @@
                 <form id="checkoutOrderForm" class="checkout-form" novalidate>
                     <div class="form-row">
                         <label for="clientName">ПІБ покупця:</label>
-                        <input type="text" id="clientName" name="clientName" placeholder="Коваленко Олександр Сергійович" required>
+                        <input type="text" id="clientName" name="client_name" placeholder="Коваленко Олександр Сергійович" required>
                         <span class="input-error" id="nameError"></span>
                     </div>
 
                     <div class="form-row">
                         <label for="clientPhone">Номер телефону (+380...):</label>
-                        <input type="tel" id="clientPhone" name="clientPhone" placeholder="+38 (097) 123-45-67" required>
+                        <input type="tel" id="clientPhone" name="client_phone" placeholder="+38 (097) 123-45-67" required>
                         <span class="input-error" id="phoneError"></span>
                     </div>
 
                     <div class="form-row">
                         <label for="clientEmail">Електронна пошта:</label>
-                        <input type="email" id="clientEmail" name="clientEmail" placeholder="olexandr@example.com" required>
+                        <input type="email" id="clientEmail" name="client_email" placeholder="olexandr@example.com" required>
                         <span class="input-error" id="emailError"></span>
+                    </div>
+
+                    <div class="form-row-inline">
+                        <div class="form-row">
+                            <label for="deliveryCity">Місто доставки:</label>
+                            <input type="text" id="deliveryCity" name="delivery_city" placeholder="Київ" required>
+                            <span class="input-error" id="cityError"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="deliveryBranch">Номер відділення:</label>
+                            <input type="number" id="deliveryBranch" name="delivery_branch" min="1" placeholder="12">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="paymentType">Спосіб оплати:</label>
+                        <select id="paymentType" name="payment_type">
+                            <option value="card_online">Карткою онлайн</option>
+                            <option value="cash_on_delivery">Оплата при отриманні</option>
+                            <option value="apple_pay">Apple Pay</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="orderComment">Коментар до замовлення:</label>
+                        <textarea id="orderComment" name="order_comment" rows="2" placeholder="Необов'язково"></textarea>
                     </div>
 
                     <div class="form-row">
                         <label for="orderPromo">Промокод (якщо є):</label>
-                        <input type="text" id="orderPromo" name="orderPromo" placeholder="Введіть SALE10 для знижки 10%">
+                        <input type="text" id="orderPromo" name="promo_code" placeholder="Введіть SALE10 для знижки 10%">
                     </div>
 
                     <button type="submit" id="btnPlaceOrder" class="btn-place-order">
                         Підтвердити замовлення
                     </button>
                 </form>
+
+                <!-- Блок попереднього перегляду сформованого DTO для бекенда (ЛР №18) -->
+                <details class="dto-preview-box" id="dtoPreviewBox">
+                    <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
+                    <button type="button" id="copyDtoBtn" class="btn btn-secondary btn-copy-dto">📋 Копіювати JSON DTO</button>
+                    <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
+                </details>
             </div>
         </div>
     </div>

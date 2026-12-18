@@ -470,7 +470,9 @@ body {
   font-size: 15px;
 }
 
-.form-row input {
+.form-row input,
+.form-row select,
+.form-row textarea {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--border-color);
@@ -479,6 +481,44 @@ body {
   color: var(--text-main);
   font-family: "Oswald", sans-serif;
   font-size: 15px;
+}
+
+.form-row-inline {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 10px;
+}
+
+/* ===== ЛР №18: попередній перегляд DTO ===== */
+.dto-preview-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.dto-preview-box summary {
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.btn-copy-dto {
+  margin-top: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.dto-preview-code {
+  margin: 10px 0 0;
+  max-height: 220px;
+  overflow: auto;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .input-error {
