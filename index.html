@@ -4,6 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guitar shop</title>
+
+    <!-- ЛР №19: стилі сторонніх UI-бібліотек через CDN (із SRI) -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css"
+        integrity="sha384-IFb872aCXZQb6BKRUHmGn0YHKnFl4ylZjkgVRRyMTEQ5bjo/H6xFUiLJm6opOO66"
+        crossorigin="anonymous"
+    >
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/aos@2.3.4/dist/aos.css"
+        integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9"
+        crossorigin="anonymous"
+    >
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.min.css"
+        integrity="sha384-GSJP6bR4yv1SbLGhL+ntxb4LDi6RC5j8eM8OAh5lwPYdvj9cflIWJiFZdAFr2gyP"
+        crossorigin="anonymous"
+    >
+
+    <!-- Власні стилі підключаються після CDN, щоб мати вищий пріоритет -->
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,13 +54,69 @@
             <a href="#" class="nav-btn">ABOUT US</a>
             <a href="#popular" class="nav-btn">PRODUCT LIST</a>
             <a href="#" class="nav-btn">CONTACTS</a>
-            <button type="button" class="cart-btn btn-cart" id="cart-link">CART (<span class="cart-counter">0</span>)</button>
-            <button type="button" id="themeToggleBtn" class="btn btn-theme" aria-label="Перемкнути тему">
-                <span class="theme-icon">🌙</span>
+            <button type="button" class="cart-btn btn-cart" id="cart-link">
+                <i data-lucide="shopping-cart" class="ui-icon"></i>
+                <span>CART (<span class="cart-counter">0</span>)</span>
+            </button>
+            <button type="button" id="themeToggleBtn" class="btn btn-theme theme-toggle-btn" aria-label="Перемкнути тему">
+                <span class="theme-icon"><i data-lucide="moon" class="ui-icon"></i></span>
                 <span class="theme-text">Темна тема</span>
             </button>
         </div>
     </header>
+
+    <!-- ЛР №19: промо-слайдер хітів продажів на базі Swiper -->
+    <section class="promo-section" data-aos="fade-down" aria-label="Хіти продажів та акції">
+        <div class="section-header">
+            <h2>Хіти продажів та акції</h2>
+        </div>
+
+        <div class="swiper promo-swiper" id="promoSwiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">-15%</span>
+                    <h3>Рюкзак Fjallraven Foldsack No. 1</h3>
+                    <p>Місткий рюкзак для ноутбука до 15" — ідеально для навчання та подорожей.</p>
+                    <button type="button" class="btn btn-secondary promo-action-btn" data-product-id="1">
+                        <i data-lucide="shopping-bag" class="ui-icon"></i>
+                        <span>Додати в кошик</span>
+                    </button>
+                </div>
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">ХІТ</span>
+                    <h3>Зовнішній диск WD Elements 2TB</h3>
+                    <p>Швидка передача даних USB 3.0 та надійне зберігання проєктів і медіа.</p>
+                    <button type="button" class="btn btn-secondary promo-action-btn" data-product-id="9">
+                        <i data-lucide="shopping-bag" class="ui-icon"></i>
+                        <span>Додати в кошик</span>
+                    </button>
+                </div>
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">NEW</span>
+                    <h3>Ігровий монітор Samsung 49" Curved</h3>
+                    <p>Ультраширокий QLED-дисплей 144Hz для максимального занурення в роботу й ігри.</p>
+                    <button type="button" class="btn btn-secondary promo-action-btn" data-product-id="14">
+                        <i data-lucide="shopping-bag" class="ui-icon"></i>
+                        <span>Додати в кошик</span>
+                    </button>
+                </div>
+                <div class="swiper-slide promo-card">
+                    <span class="promo-badge">TOP</span>
+                    <h3>Браслет John Hardy Legends Naga</h3>
+                    <p>Дизайнерська прикраса зі срібла та золота з преміальної колекції.</p>
+                    <button type="button" class="btn btn-secondary promo-action-btn" data-product-id="5">
+                        <i data-lucide="shopping-bag" class="ui-icon"></i>
+                        <span>Додати в кошик</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Елементи керування Swiper -->
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-prev" aria-label="Попередній слайд"></div>
+            <div class="swiper-button-next" aria-label="Наступний слайд"></div>
+        </div>
+    </section>
 
     <main class="page-layout">
         <aside class="sidebar">
@@ -51,7 +129,7 @@
             </ul>
 
             <div class="favorites-zone" id="favoritesZone">
-                <p class="empty-fav">⭐ Перетягніть сюди товари в Улюблене</p>
+                <p class="empty-fav"><i data-lucide="heart" class="ui-icon"></i> Перетягніть сюди товари в Улюблене</p>
             </div>
         </aside>
 
@@ -111,8 +189,14 @@
                     aria-label="Максимальна ціна"
                 >
 
-                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
-                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+                    <i data-lucide="trash-2" class="ui-icon"></i>
+                    <span>Скинути</span>
+                </button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">
+                    <i data-lucide="share-2" class="ui-icon"></i>
+                    <span>Поділитися</span>
+                </button>
             </section>
 
             <!-- Інформаційний рядок каталогу -->
@@ -208,20 +292,47 @@
                     </div>
 
                     <button type="submit" id="btnPlaceOrder" class="btn-place-order">
-                        Підтвердити замовлення
+                        <i data-lucide="check-circle" class="ui-icon"></i>
+                        <span>Підтвердити замовлення</span>
                     </button>
                 </form>
 
                 <!-- Блок попереднього перегляду сформованого DTO для бекенда (ЛР №18) -->
                 <details class="dto-preview-box" id="dtoPreviewBox">
                     <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
-                    <button type="button" id="copyDtoBtn" class="btn btn-secondary btn-copy-dto">📋 Копіювати JSON DTO</button>
+                    <button type="button" id="copyDtoBtn" class="btn btn-secondary btn-copy-dto">
+                        <i data-lucide="copy" class="ui-icon"></i>
+                        <span>Копіювати JSON DTO</span>
+                    </button>
                     <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
                 </details>
             </div>
         </div>
     </div>
 
+    <!-- ЛР №19: скрипти сторонніх UI-бібліотек через CDN (із SRI) -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"
+        integrity="sha384-JiF4eFN9V3I2Fry7TzFM3XKdq0P3abiVxpOeHjGz4cwvas+uNg6pFWVmuD6MKXqG"
+        crossorigin="anonymous"
+    ></script>
+    <script
+        src="https://unpkg.com/aos@2.3.4/dist/aos.js"
+        integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ"
+        crossorigin="anonymous"
+    ></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.min.js"
+        integrity="sha384-HV48j9xMNfX80v1dhiML90VeD4a38xrehnBK+dNSSe8P4fija/zP36u52q7TpB6O"
+        crossorigin="anonymous"
+    ></script>
+    <script
+        src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"
+        integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge"
+        crossorigin="anonymous"
+    ></script>
+
+    <!-- Локальний модульний скрипт (підключає orderService.js та uiPlugins.js) -->
     <script src="./assets/js/main.js" type="module"></script>
 </body>
 </html>

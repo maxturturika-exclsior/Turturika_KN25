@@ -705,6 +705,10 @@ footer {
 }
 
 .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 10px 14px;
   background-color: var(--bg-card);
   color: var(--text-main);
@@ -719,6 +723,87 @@ footer {
 
 .btn-secondary:hover {
   border-color: var(--accent-color);
+}
+
+/* ===== ЛР №19: стилізація UI-бібліотек (Swiper, Lucide) ===== */
+.promo-section {
+  max-width: 1400px;
+  margin: 28px auto 0;
+  padding: 0 5%;
+}
+
+.promo-section .section-header h2 {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 28px;
+  letter-spacing: 1px;
+  color: var(--text-main);
+  margin-bottom: 12px;
+}
+
+.promo-swiper {
+  padding: 8px 4px 42px;
+  --swiper-theme-color: var(--accent-color);
+  --swiper-navigation-size: 24px;
+}
+
+.promo-card {
+  position: relative;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 190px;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: "Oswald", sans-serif;
+}
+
+.promo-card h3 {
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.promo-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.promo-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  background-color: var(--accent-color);
+  color: #ffffff;
+}
+
+.promo-action-btn {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 7px 14px;
+  font-size: 14px;
+}
+
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.btn-place-order,
+.product-buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .catalog-info {
