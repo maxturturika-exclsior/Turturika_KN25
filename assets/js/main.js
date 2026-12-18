@@ -72,25 +72,26 @@ let cart = (JSON.parse(localStorage.getItem("cart")) || []).map((item) => {
 
 const container = document.querySelector(".products-grid");
 
-// Використовуємо .map() щоб перетворити масив об'єктів на масив HTML-рядків
-const htmlString = products
-  .map((product) => {
-    return `
-        <article class="product-card">
-            <img src="${product.image}" alt="${product.title}" class="product-img">
-            <h3 class="product-name">${product.title}</h3>
-            <p class="product-price">${product.price.toLocaleString("en-US")} $</p>
-            <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
-        </article>
-    `;
-  })
-  .join("");
+// Допоміжна функція затримки на базі Promise
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-// Вставляємо згенерований HTML на сторінку
+// Симуляція асинхронного запиту товарів із сервера
+function fetchProducts() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      // Штучно симулюємо успішну відповідь від сервера
+      resolve(products);
+
+      // Можна також симулювати помилку розкоментувавши рядок нижче:
+      // reject(new Error("Не вдалося підключитися до бази даних"));
+    }, 1500); // 1.5 секунди затримки
+  });
+}
+
+// Делегування подій (Event Delegation) на весь контейнер карток
 if (container) {
-  container.innerHTML = htmlString;
-
-  // Делегування подій (Event Delegation) на весь контейнер карток
   container.addEventListener("click", (event) => {
     // Якщо клік був на елементі з класом 'btn-buy'
     if (event.target.classList.contains("btn-buy")) {
@@ -106,6 +107,49 @@ if (container) {
       }
     }
   });
+}
+
+async function initShop() {
+  const loader = document.getElementById("loader");
+  if (!container) return;
+
+  // 1. Показуємо спінер
+  if (loader) {
+    loader.classList.remove("hidden");
+  }
+  container.innerHTML = ""; // Очищаємо сітку
+
+  try {
+    // 2. Чекаємо 1.5 секунди на "відповідь сервера"
+    const data = await fetchProducts();
+
+    // 3. Сервер відповів (успіх) — ховаємо спінер
+    if (loader) {
+      loader.classList.add("hidden");
+    }
+
+    // 4. Малюємо картки товарів
+    const htmlString = data
+      .map(
+        (product) => `
+        <article class="product-card">
+            <img src="${product.image}" alt="${product.title}" class="product-img">
+            <h3 class="product-name">${product.title}</h3>
+            <p class="product-price">${product.price.toLocaleString("en-US")} $</p>
+            <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
+        </article>
+    `,
+      )
+      .join("");
+
+    container.innerHTML = htmlString;
+  } catch (error) {
+    // Якщо сталася помилка сервера (reject)
+    if (loader) {
+      loader.classList.add("hidden");
+    }
+    container.innerHTML = `<p class="error">Помилка: ${error.message}</p>`;
+  }
 }
 
 function addToCart(product) {
@@ -147,6 +191,7 @@ function updateUI() {
 }
 
 updateUI();
+initShop();
 
 const footerForm = document.querySelector(".footer-form");
 if (footerForm) {

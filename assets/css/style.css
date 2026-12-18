@@ -147,6 +147,49 @@ body {
   gap: 2rem;
 }
 
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 3rem;
+  font-family: "Oswald", sans-serif;
+  font-size: 18px;
+  color: var(--dark-color);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Клас для приховування */
+.hidden {
+  display: none !important;
+}
+
+.error {
+  color: #c0392b;
+  font-family: "Oswald", sans-serif;
+  font-size: 18px;
+  text-align: center;
+  padding: 2rem;
+}
+
 .product-card {
   display: flex;
   flex-direction: column;   
