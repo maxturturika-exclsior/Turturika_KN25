@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guitar shop</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,11 +45,11 @@
         </section>
     </main>
 
-    <footer> 
-        GUITAR WORLD: (c) 2026. Made by Max
-        <form>
-            <input type="email" value="Your email">
-            <input type="button" value="Submit">
+    <footer class="site-footer">
+        <p class="footer-copy">GUITAR WORLD: &copy; 2026. Made by Max</p>
+        <form class="footer-form" action="#" method="post">
+            <input type="email" id="footer-email" name="email" placeholder="Your email" required>
+            <button type="submit" class="footer-submit">Submit</button>
         </form>
     </footer>
 

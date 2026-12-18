@@ -106,3 +106,15 @@ function updateCartCount() {
 }
 
 updateCartCount();
+
+const footerForm = document.querySelector(".footer-form");
+if (footerForm) {
+  footerForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const emailInput = footerForm.querySelector('input[type="email"]');
+    if (emailInput && emailInput.value.trim()) {
+      alert(`Дякуємо за підписку, ${emailInput.value.trim()}!`);
+      footerForm.reset();
+    }
+  });
+}
