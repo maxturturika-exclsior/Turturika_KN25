@@ -40,28 +40,7 @@
         <section class="products-content" id="popular">
             <h2 class="section-title-popular">POPULAR</h2>
             
-            <div class="products-grid">
-                <article class="product-card">
-                    <img src="https://cdn.long-mcquade.com/files/399530/lg_379d76f66f556600b4122cbab3a441b7.png" alt="Gibson Les Paul" class="product-img">
-                    <h3 class="product-name">Gibson Les Paul</h3>
-                    <p class="product-price">2,500 $</p>
-                    <button class="product-buy" id="btn-1" onclick="addToCart('Gibson Les Paul', 2500)">Buy</button>
-                </article>
-
-                <article class="product-card">
-                    <img src="https://cdn.long-mcquade.com/files/124510/lg_1_1_0704233.jpg" alt="Jackson JS series" class="product-img">
-                    <h3 class="product-name">Jackson JS series</h3>
-                    <p class="product-price">300 $</p>
-                    <button class="product-buy" id="btn-2" onclick="addToCart('Jackson JS series Dinky JS11', 300)">Buy</button>
-                </article>
-
-                <article class="product-card">
-                    <img src="https://cdn.long-mcquade.com/files/77854/lg_1_1_491887.jpg" alt="Fender Stratocaster" class="product-img">
-                    <h3 class="product-name">Fender Stratocaster</h3>
-                    <p class="product-price">1,000 $</p>
-                    <button class="product-buy" id="btn-3" onclick="addToCart('Fender Stratocaster Rosewood', 1000)">Buy</button>
-                </article>
-            </div>
+            <div class="products-grid" id="products-container"></div>
         </section>
     </main>
 
@@ -73,27 +52,6 @@
         </form>
     </footer>
 
-<script>
-    
-    document.addEventListener("DOMContentLoaded", function() {
-        updateCartCount();
-    });
-    
-    function addToCart(name, price) {
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        cart.push({ name: name, price: price });
-        localStorage.setItem('cart', JSON.stringify(cart));
-        alert(name + " додано в кошик!");
-        updateCartCount();
-    }
-
-    function updateCartCount() {
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        let link = document.getElementById('cart-link');
-        if (link) {
-            link.innerText = "CART (" + cart.length + ")";
-        }
-    }
-</script>
+    <script src="./assets/js/main.js" type="module"></script>
 </body>
 </html>
