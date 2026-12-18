@@ -57,6 +57,19 @@ const products = [
   },
 ];
 
+// Ініціалізація кошика (з відновленням стану з localStorage)
+let cart = (JSON.parse(localStorage.getItem("cart")) || []).map((item) => {
+  const matchedProduct = products.find(
+    (p) => p.id === item.id || p.title === (item.title || item.name),
+  );
+  return {
+    ...(matchedProduct || {}),
+    ...item,
+    title: item.title || item.name || matchedProduct?.title || "Товар",
+    quantity: Number(item.quantity) || 1,
+  };
+});
+
 const container = document.querySelector(".products-grid");
 
 // Використовуємо .map() щоб перетворити масив об'єктів на масив HTML-рядків
@@ -67,7 +80,7 @@ const htmlString = products
             <img src="${product.image}" alt="${product.title}" class="product-img">
             <h3 class="product-name">${product.title}</h3>
             <p class="product-price">${product.price.toLocaleString("en-US")} $</p>
-            <button class="product-buy btn-buy" data-id="${product.id}">Buy</button>
+            <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
         </article>
     `;
   })
@@ -77,35 +90,63 @@ const htmlString = products
 if (container) {
   container.innerHTML = htmlString;
 
+  // Делегування подій (Event Delegation) на весь контейнер карток
   container.addEventListener("click", (event) => {
-    const buyBtn = event.target.closest(".btn-buy");
-    if (!buyBtn) return;
+    // Якщо клік був на елементі з класом 'btn-buy'
+    if (event.target.classList.contains("btn-buy")) {
+      // 1. Отримуємо ID товару з data-атрибута кнопки (рядок конвертуємо в число)
+      const productId = Number(event.target.dataset.id);
 
-    const productId = Number(buyBtn.dataset.id);
-    const product = products.find((item) => item.id === productId);
-    if (product) {
-      addToCart(product.title, product.price);
+      // 2. Шукаємо весь об'єкт товару в оригінальному масиві `products`
+      const selectedProduct = products.find((p) => p.id === productId);
+
+      // 3. Додаємо в Кошик
+      if (selectedProduct) {
+        addToCart(selectedProduct);
+      }
     }
   });
 }
 
-function addToCart(name, price) {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  cart.push({ name, price });
-  localStorage.setItem("cart", JSON.stringify(cart));
-  alert(`${name} додано в кошик!`);
-  updateCartCount();
-}
+function addToCart(product) {
+  // Перевіряємо (через метод find) чи існує вже такий товар
+  const existingItem = cart.find((item) => item.id === product.id);
 
-function updateCartCount() {
-  const cart = JSON.parse(localStorage.getItem("cart")) || [];
-  const link = document.getElementById("cart-link");
-  if (link) {
-    link.innerText = `CART (${cart.length})`;
+  if (existingItem) {
+    // Якщо товар вже в кошику, просто збільшуємо кількість у властивості `quantity`
+    existingItem.quantity += 1;
+  } else {
+    // Інакше додаємо новий об'єкт у масив, встановлюючи початкову кількість = 1 (Spread оператор)
+    cart.push({ ...product, quantity: 1 });
   }
+
+  // Зберігаємо оновлений кошик у localStorage
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  updateUI(); // Викликаємо оновлення екрану
 }
 
-updateCartCount();
+function calculateTotal() {
+  return cart.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );
+}
+
+function updateUI() {
+  const cartCounter = document.querySelector(".cart-counter");
+  // Рахуємо загальну кількість товарів (включаючи > 1 одного типу)
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (cartCounter) {
+    cartCounter.textContent = totalItems;
+  }
+
+  console.log("Поточний кошик:", cart);
+  console.log("Загальна сума:", calculateTotal(), "$");
+}
+
+updateUI();
 
 const footerForm = document.querySelector(".footer-form");
 if (footerForm) {

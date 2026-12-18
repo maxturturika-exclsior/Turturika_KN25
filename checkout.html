@@ -27,23 +27,22 @@
     </main>
 
     <script>
-       
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
         let container = document.getElementById('cart-items');
-        let total = 0;
 
         if (cart.length === 0) {
             container.innerHTML = "<p style='color: #777;'>Ваш кошик порожній. Додайте щось із каталогу!</p>";
             document.getElementById('total-price').innerText = "Загальна сума: 0 $";
         } else {
-            
-            cart.forEach(item => {
-                container.innerHTML += `<p>🎸 ${item.name} — <span style="font-weight: bold;">${item.price} $</span></p>`;
-                total += item.price; 
-            });
-            
-            
-            document.getElementById('total-price').innerText = "Загальна сума: " + total + " $";
+            container.innerHTML = cart.map(item => {
+                const title = item.title || item.name || "Товар";
+                const qty = Number(item.quantity) || 1;
+                const subtotal = item.price * qty;
+                return `<p>🎸 ${title} × ${qty} — <span style="font-weight: bold;">${subtotal.toLocaleString('en-US')} $</span></p>`;
+            }).join('');
+
+            const total = cart.reduce((sum, item) => sum + item.price * (Number(item.quantity) || 1), 0);
+            document.getElementById('total-price').innerText = "Загальна сума: " + total.toLocaleString('en-US') + " $";
         }
     </script>
 </body>
