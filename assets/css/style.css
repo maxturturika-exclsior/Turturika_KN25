@@ -741,9 +741,15 @@ footer {
 }
 
 .promo-swiper {
-  padding: 8px 4px 42px;
+  padding: 8px 40px 42px;
   --swiper-theme-color: var(--accent-color);
-  --swiper-navigation-size: 24px;
+  --swiper-navigation-size: 22px;
+  --swiper-navigation-sides-offset: 4px;
+}
+
+body.dark-theme .promo-swiper {
+  --swiper-pagination-bullet-inactive-color: #adb5bd;
+  --swiper-pagination-bullet-inactive-opacity: 0.45;
 }
 
 .promo-card {
