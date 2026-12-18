@@ -56,12 +56,67 @@
         </aside>
 
         <section class="products-content" id="popular">
-            <h2 class="section-title-popular">POPULAR</h2>
+            <h2 class="section-title-popular">CATALOG</h2>
 
-            <div class="search-bar">
-                <input type="text" id="searchInput" name="search" placeholder="Почніть вводити назву товару...">
-                <span id="searchResultCount"></span>
-            </div>
+            <!-- Панель керування каталогом (ЛР №17) -->
+            <section class="catalog-toolbar" aria-label="Фільтри каталогу">
+                <input
+                    type="search"
+                    id="searchInput"
+                    name="q"
+                    class="toolbar-control"
+                    placeholder="Пошук за назвою товару..."
+                    maxlength="50"
+                    autocomplete="off"
+                >
+
+                <select id="categorySelect" name="category" class="toolbar-control" aria-label="Категорія">
+                    <option value="all">Усі категорії</option>
+                </select>
+
+                <select id="sortSelect" name="sort" class="toolbar-control" aria-label="Сортування">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price_asc">Ціна: від дешевих до дорогих</option>
+                    <option value="price_desc">Ціна: від дорогих до дешевих</option>
+                    <option value="title_asc">Назва: А → Я</option>
+                    <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+                </select>
+
+                <select id="perPageSelect" name="perPage" class="toolbar-control toolbar-control-sm" aria-label="Товарів на сторінці">
+                    <option value="4">4 на стор.</option>
+                    <option value="6" selected>6 на стор.</option>
+                    <option value="8">8 на стор.</option>
+                    <option value="12">12 на стор.</option>
+                </select>
+
+                <input
+                    type="number"
+                    id="minPriceInput"
+                    name="minPrice"
+                    class="toolbar-control toolbar-control-sm"
+                    placeholder="Від $"
+                    min="0"
+                    step="1"
+                    aria-label="Мінімальна ціна"
+                >
+
+                <input
+                    type="number"
+                    id="maxPriceInput"
+                    name="maxPrice"
+                    class="toolbar-control toolbar-control-sm"
+                    placeholder="До $"
+                    min="0"
+                    step="1"
+                    aria-label="Максимальна ціна"
+                >
+
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+            </section>
+
+            <!-- Інформаційний рядок каталогу -->
+            <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
 
             <div class="loader-container" id="loader">
                 <div class="spinner"></div>
@@ -69,6 +124,9 @@
             </div>
 
             <div class="products-grid" id="products-container"></div>
+
+            <!-- Контейнер посторінкової навігації -->
+            <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
         </section>
     </main>
 
