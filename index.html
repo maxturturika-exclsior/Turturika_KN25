@@ -11,6 +11,15 @@
 </head>
 
 <body>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('techshop_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.body.classList.add('dark-theme');
+            }
+        })();
+    </script>
     <header class="hero">
         <img src="https://images.unsplash.com/photo-1692271931628-adc2b16670dd?q=80&w=1170&auto=format&fit=crop" alt="Guitar concert atmosphere">
         
@@ -24,6 +33,10 @@
             <a href="#popular" class="nav-btn">PRODUCT LIST</a>
             <a href="#" class="nav-btn">CONTACTS</a>
             <button type="button" class="cart-btn btn-cart" id="cart-link">CART (<span class="cart-counter">0</span>)</button>
+            <button type="button" id="themeToggleBtn" class="btn btn-theme" aria-label="Перемкнути тему">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Темна тема</span>
+            </button>
         </div>
     </header>
 
@@ -38,8 +51,7 @@
             </ul>
 
             <div class="favorites-zone" id="favoritesZone">
-                <p>⭐ Перетягніть сюди товари в Улюблене</p>
-                <div class="favorites-list" id="favoritesList"></div>
+                <p class="empty-fav">⭐ Перетягніть сюди товари в Улюблене</p>
             </div>
         </aside>
 

@@ -27,7 +27,7 @@
     </main>
 
     <script>
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let cart = JSON.parse(localStorage.getItem('techshop_cart') || localStorage.getItem('cart')) || [];
         let container = document.getElementById('cart-items');
 
         if (cart.length === 0) {
