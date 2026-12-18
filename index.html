@@ -23,7 +23,7 @@
             <a href="#" class="nav-btn">ABOUT US</a>
             <a href="#popular" class="nav-btn">PRODUCT LIST</a>
             <a href="#" class="nav-btn">CONTACTS</a>
-            <a href="./checkout.html" class="cart-btn" id="cart-link">CART (<span class="cart-counter">0</span>)</a>
+            <button type="button" class="cart-btn btn-cart" id="cart-link">CART (<span class="cart-counter">0</span>)</button>
         </div>
     </header>
 
@@ -57,6 +57,27 @@
             <button type="submit" class="footer-submit">Submit</button>
         </form>
     </footer>
+
+    <!-- Темний напівпрозорий фон, який перекриває весь сайт -->
+    <div class="modal-overlay hidden" id="cartOverlay">
+        <!-- Саме біле вікно кошика по центру -->
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2>Ваш Кошик</h2>
+                <button type="button" class="close-btn" id="closeCartBtn" aria-label="Закрити кошик">&times;</button>
+            </div>
+
+            <!-- Тут JS малюватиме додані товари -->
+            <div class="cart-items" id="cartItemsContainer">
+                <p class="cart-empty">Кошик порожній.</p>
+            </div>
+
+            <div class="modal-footer">
+                <h3>Разом: <span id="cartTotalSum">0</span> $</h3>
+                <a href="./checkout.html" class="btn btn-primary" id="checkoutBtn">Оформити замовлення</a>
+            </div>
+        </div>
+    </div>
 
     <script src="./assets/js/main.js" type="module"></script>
 </body>

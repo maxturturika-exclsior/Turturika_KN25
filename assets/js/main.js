@@ -186,8 +186,106 @@ function updateUI() {
     cartCounter.textContent = totalItems;
   }
 
+  renderCartItems();
+
   console.log("Поточний кошик:", cart);
   console.log("Загальна сума:", calculateTotal(), "$");
+}
+
+// Логіка модального вікна кошика
+const cartButton = document.querySelector(".btn-cart");
+const cartOverlay = document.getElementById("cartOverlay");
+const closeBtn = document.getElementById("closeCartBtn");
+const cartItemsContainer = document.getElementById("cartItemsContainer");
+const cartTotalSum = document.getElementById("cartTotalSum");
+
+function renderCartItems() {
+  if (!cartItemsContainer || !cartTotalSum) return;
+
+  if (cart.length === 0) {
+    cartItemsContainer.innerHTML = `<p class="cart-empty">Кошик порожній.</p>`;
+  } else {
+    cartItemsContainer.innerHTML = cart
+      .map(
+        (item) => `
+      <div class="cart-item">
+        <img src="${item.image || "./assets/img/gibson-les-paul.jpg"}" alt="${item.title}" class="cart-item-img">
+        <div class="cart-item-info">
+          <div class="cart-item-title">${item.title}</div>
+          <div class="cart-item-price">${item.price.toLocaleString("en-US")} $ × ${item.quantity} = ${(item.price * item.quantity).toLocaleString("en-US")} $</div>
+        </div>
+        <div class="cart-item-controls">
+          <button type="button" class="qty-btn" data-action="decrease" data-id="${item.id}" aria-label="Зменшити кількість">−</button>
+          <span class="cart-item-qty">${item.quantity}</span>
+          <button type="button" class="qty-btn" data-action="increase" data-id="${item.id}" aria-label="Збільшити кількість">+</button>
+        </div>
+      </div>
+    `,
+      )
+      .join("");
+  }
+
+  cartTotalSum.textContent = calculateTotal().toLocaleString("en-US");
+}
+
+function openCartModal() {
+  if (!cartOverlay) return;
+  cartOverlay.classList.remove("hidden");
+  renderCartItems();
+}
+
+function closeCartModal() {
+  if (!cartOverlay) return;
+  cartOverlay.classList.add("hidden");
+}
+
+if (cartButton) {
+  cartButton.addEventListener("click", openCartModal);
+}
+
+if (closeBtn) {
+  closeBtn.addEventListener("click", closeCartModal);
+}
+
+// Закриття кліком по темному фону (оверлею) повз вікно
+if (cartOverlay) {
+  cartOverlay.addEventListener("click", (event) => {
+    if (event.target === cartOverlay) {
+      closeCartModal();
+    }
+  });
+}
+
+// Закриття клавішею Escape
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && cartOverlay && !cartOverlay.classList.contains("hidden")) {
+    closeCartModal();
+  }
+});
+
+// Делегування кліків на кнопках +/- всередині модального вікна
+if (cartItemsContainer) {
+  cartItemsContainer.addEventListener("click", (event) => {
+    const btn = event.target.closest(".qty-btn");
+    if (!btn) return;
+
+    const productId = Number(btn.dataset.id);
+    const action = btn.dataset.action;
+    const item = cart.find((i) => i.id === productId);
+    if (!item) return;
+
+    if (action === "increase") {
+      item.quantity += 1;
+    } else if (action === "decrease") {
+      item.quantity -= 1;
+      if (item.quantity <= 0) {
+        cart = cart.filter((i) => i.id !== productId);
+      }
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateUI();
+  });
 }
 
 updateUI();
