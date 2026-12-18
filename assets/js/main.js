@@ -55,6 +55,7 @@ if (container) {
     if (event.target.classList.contains("btn-buy")) {
       // 1. Отримуємо ID товару з data-атрибута кнопки (рядок конвертуємо в число)
       const productId = Number(event.target.dataset.id);
+      console.log("Клік по товару з ID:", productId);
 
       // 2. Шукаємо весь об'єкт товару в завантаженому масиві `globalStoreProducts`
       const selectedProduct = globalStoreProducts.find(
@@ -65,6 +66,23 @@ if (container) {
       if (selectedProduct) {
         addToCart(selectedProduct);
       }
+    }
+  });
+
+  // Делегування подій початку та кінця перетягування (Drag-and-Drop)
+  container.addEventListener("dragstart", (event) => {
+    const card = event.target.closest(".product-card");
+    if (card) {
+      // Зберігаємо ID товару в буфер обміну Drag-and-Drop
+      event.dataTransfer.setData("text/plain", card.dataset.id);
+      card.classList.add("dragging");
+    }
+  });
+
+  container.addEventListener("dragend", (event) => {
+    const card = event.target.closest(".product-card");
+    if (card) {
+      card.classList.remove("dragging");
     }
   });
 }
@@ -89,12 +107,12 @@ async function initShop() {
       loader.classList.add("hidden");
     }
 
-    // 4. Малюємо картки товарів із JSON-даних
+    // 4. Малюємо картки товарів із JSON-даних (з draggable="true" для Drag-and-Drop)
     const htmlString = data
       .map(
         (product) => `
-        <article class="product-card">
-            <img src="${product.image}" alt="${product.title}" class="product-img">
+        <article class="product-card" draggable="true" data-id="${product.id}">
+            <img src="${product.image}" alt="${product.title}" class="product-img" draggable="false">
             <h3 class="product-name">${product.title}</h3>
             <p class="product-price">$${Number(product.price).toFixed(2)}</p>
             <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
@@ -253,6 +271,73 @@ if (cartItemsContainer) {
   });
 }
 
+// Логіка зони "Улюбленого" (Drag-and-Drop Dropzone)
+const favoritesZone = document.getElementById("favoritesZone");
+const favoritesList = document.getElementById("favoritesList");
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+function renderFavorites() {
+  if (!favoritesList) return;
+  favoritesList.innerHTML = favorites
+    .map(
+      (fav) => `
+      <div class="fav-item" data-id="${fav.id}">
+        <span>Товар #${fav.id}${fav.title ? ` — ${fav.title}` : ""}</span>
+        <button type="button" class="fav-remove-btn" data-id="${fav.id}" aria-label="Видалити з улюбленого">&times;</button>
+      </div>
+    `,
+    )
+    .join("");
+}
+
+if (favoritesZone) {
+  // Дозволяємо кидання (без preventDefault подія drop не спрацює)
+  favoritesZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    favoritesZone.classList.add("drag-over");
+  });
+
+  // Коли курсор залишає зону — прибираємо підсвітку
+  favoritesZone.addEventListener("dragleave", (event) => {
+    if (!favoritesZone.contains(event.relatedTarget)) {
+      favoritesZone.classList.remove("drag-over");
+    }
+  });
+
+  // Обробка моменту "кидання" (відпускання миші)
+  favoritesZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    favoritesZone.classList.remove("drag-over");
+
+    // Дістаємо збережений ID товару з буфера обміну
+    const productId = Number(event.dataTransfer.getData("text/plain"));
+    if (!productId) return;
+
+    const alreadyFavorite = favorites.some((fav) => fav.id === productId);
+    if (!alreadyFavorite) {
+      const product = globalStoreProducts.find((p) => p.id === productId);
+      favorites.push({
+        id: productId,
+        title: product ? product.title : "",
+      });
+      localStorage.setItem("favorites", JSON.stringify(favorites));
+      renderFavorites();
+    }
+  });
+
+  // Делегування кліку на кнопку видалення з улюбленого
+  favoritesZone.addEventListener("click", (event) => {
+    const removeBtn = event.target.closest(".fav-remove-btn");
+    if (!removeBtn) return;
+
+    const productId = Number(removeBtn.dataset.id);
+    favorites = favorites.filter((fav) => fav.id !== productId);
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+    renderFavorites();
+  });
+}
+
+renderFavorites();
 updateUI();
 initShop();
 
