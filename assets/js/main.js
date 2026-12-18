@@ -1,3 +1,5 @@
+// Старий масив `const products = [...]` більше не використовуємо (дані приходять із FakeStoreAPI).
+/*
 const products = [
   {
     id: 1,
@@ -6,88 +8,44 @@ const products = [
     category: "electric",
     image: "./assets/img/gibson-les-paul.jpg",
   },
-  {
-    id: 2,
-    title: "Jackson JS series",
-    price: 300,
-    category: "electric",
-    image: "./assets/img/jackson-js.jpg",
-  },
-  {
-    id: 3,
-    title: "Fender Stratocaster",
-    price: 1000,
-    category: "electric",
-    image: "./assets/img/fender-stratocaster.jpg",
-  },
-  {
-    id: 4,
-    title: "Yamaha FG800 Acoustic",
-    price: 230,
-    category: "acoustic",
-    image: "./assets/img/yamaha-fg800.jpg",
-  },
-  {
-    id: 5,
-    title: "Taylor 214ce Acoustic",
-    price: 1100,
-    category: "acoustic",
-    image: "./assets/img/taylor-214ce.jpg",
-  },
-  {
-    id: 6,
-    title: "Fender Player Precision Bass",
-    price: 850,
-    category: "bass",
-    image: "./assets/img/fender-precision-bass.jpg",
-  },
-  {
-    id: 7,
-    title: "Ibanez SR300E Bass",
-    price: 380,
-    category: "bass",
-    image: "./assets/img/ibanez-sr300e.jpg",
-  },
-  {
-    id: 8,
-    title: "BOSS DS-1 Distortion Pedal",
-    price: 70,
-    category: "accessories",
-    image: "./assets/img/boss-ds1.jpg",
-  },
+  ...
 ];
+*/
+
+// Глобальний масив товарів, завантажених із сервера
+let globalStoreProducts = [];
 
 // Ініціалізація кошика (з відновленням стану з localStorage)
-let cart = (JSON.parse(localStorage.getItem("cart")) || []).map((item) => {
-  const matchedProduct = products.find(
-    (p) => p.id === item.id || p.title === (item.title || item.name),
-  );
-  return {
-    ...(matchedProduct || {}),
-    ...item,
-    title: item.title || item.name || matchedProduct?.title || "Товар",
-    quantity: Number(item.quantity) || 1,
-  };
-});
+let cart = (JSON.parse(localStorage.getItem("cart")) || []).map((item) => ({
+  ...item,
+  title: item.title || item.name || "Товар",
+  price: Number(item.price) || 0,
+  quantity: Number(item.quantity) || 1,
+}));
 
 const container = document.querySelector(".products-grid");
 
-// Допоміжна функція затримки на базі Promise
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+// Справжнє завантаження товарів із публічного FakeStoreAPI
+async function fetchProducts() {
+  try {
+    // 1. Надсилаємо мережевий GET-запит
+    const response = await fetch("https://fakestoreapi.com/products?limit=8");
 
-// Симуляція асинхронного запиту товарів із сервера
-function fetchProducts() {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      // Штучно симулюємо успішну відповідь від сервера
-      resolve(products);
+    // 2. Перевіряємо чи статус відповіді ОК (200-299)
+    if (!response.ok) {
+      throw new Error(`HTTP помилка: ${response.status}`);
+    }
 
-      // Можна також симулювати помилку розкоментувавши рядок нижче:
-      // reject(new Error("Не вдалося підключитися до бази даних"));
-    }, 1500); // 1.5 секунди затримки
-  });
+    // 3. Розпаковуємо тіло відповіді з JSON у звичайний масив JavaScript
+    const realProducts = await response.json();
+
+    // console.log("Дані з сервера:", realProducts);
+    return realProducts;
+  } catch (error) {
+    console.error("Помилка завантаження товарів:", error.message);
+    // Прокидаємо помилку далі, щоб спінер зник і користувач побачив повідомлення
+    throw error;
+  }
 }
 
 // Делегування подій (Event Delegation) на весь контейнер карток
@@ -98,8 +56,10 @@ if (container) {
       // 1. Отримуємо ID товару з data-атрибута кнопки (рядок конвертуємо в число)
       const productId = Number(event.target.dataset.id);
 
-      // 2. Шукаємо весь об'єкт товару в оригінальному масиві `products`
-      const selectedProduct = products.find((p) => p.id === productId);
+      // 2. Шукаємо весь об'єкт товару в завантаженому масиві `globalStoreProducts`
+      const selectedProduct = globalStoreProducts.find(
+        (p) => p.id === productId,
+      );
 
       // 3. Додаємо в Кошик
       if (selectedProduct) {
@@ -117,25 +77,26 @@ async function initShop() {
   if (loader) {
     loader.classList.remove("hidden");
   }
-  container.innerHTML = ""; // Очищаємо сітку
+  container.innerHTML = "";
 
   try {
-    // 2. Чекаємо 1.5 секунди на "відповідь сервера"
+    // 2. Завантажуємо реальні товари з FakeStoreAPI
     const data = await fetchProducts();
+    globalStoreProducts = data;
 
     // 3. Сервер відповів (успіх) — ховаємо спінер
     if (loader) {
       loader.classList.add("hidden");
     }
 
-    // 4. Малюємо картки товарів
+    // 4. Малюємо картки товарів із JSON-даних
     const htmlString = data
       .map(
         (product) => `
         <article class="product-card">
             <img src="${product.image}" alt="${product.title}" class="product-img">
             <h3 class="product-name">${product.title}</h3>
-            <p class="product-price">${product.price.toLocaleString("en-US")} $</p>
+            <p class="product-price">$${Number(product.price).toFixed(2)}</p>
             <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
         </article>
     `,
@@ -144,7 +105,7 @@ async function initShop() {
 
     container.innerHTML = htmlString;
   } catch (error) {
-    // Якщо сталася помилка сервера (reject)
+    // Якщо сталася помилка мережі або сервера
     if (loader) {
       loader.classList.add("hidden");
     }
@@ -172,7 +133,7 @@ function addToCart(product) {
 
 function calculateTotal() {
   return cart.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (total, item) => total + Number(item.price) * item.quantity,
     0,
   );
 }
@@ -189,7 +150,7 @@ function updateUI() {
   renderCartItems();
 
   console.log("Поточний кошик:", cart);
-  console.log("Загальна сума:", calculateTotal(), "$");
+  console.log("Загальна сума:", `$${calculateTotal().toFixed(2)}`);
 }
 
 // Логіка модального вікна кошика
@@ -212,7 +173,7 @@ function renderCartItems() {
         <img src="${item.image || "./assets/img/gibson-les-paul.jpg"}" alt="${item.title}" class="cart-item-img">
         <div class="cart-item-info">
           <div class="cart-item-title">${item.title}</div>
-          <div class="cart-item-price">${item.price.toLocaleString("en-US")} $ × ${item.quantity} = ${(item.price * item.quantity).toLocaleString("en-US")} $</div>
+          <div class="cart-item-price">$${Number(item.price).toFixed(2)} × ${item.quantity} = $${(Number(item.price) * item.quantity).toFixed(2)}</div>
         </div>
         <div class="cart-item-controls">
           <button type="button" class="qty-btn" data-action="decrease" data-id="${item.id}" aria-label="Зменшити кількість">−</button>
@@ -225,7 +186,7 @@ function renderCartItems() {
       .join("");
   }
 
-  cartTotalSum.textContent = calculateTotal().toLocaleString("en-US");
+  cartTotalSum.textContent = calculateTotal().toFixed(2);
 }
 
 function openCartModal() {
@@ -258,7 +219,11 @@ if (cartOverlay) {
 
 // Закриття клавішею Escape
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && cartOverlay && !cartOverlay.classList.contains("hidden")) {
+  if (
+    event.key === "Escape" &&
+    cartOverlay &&
+    !cartOverlay.classList.contains("hidden")
+  ) {
     closeCartModal();
   }
 });

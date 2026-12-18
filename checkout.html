@@ -32,17 +32,17 @@
 
         if (cart.length === 0) {
             container.innerHTML = "<p style='color: #777;'>Ваш кошик порожній. Додайте щось із каталогу!</p>";
-            document.getElementById('total-price').innerText = "Загальна сума: 0 $";
+            document.getElementById('total-price').innerText = "Загальна сума: $0.00";
         } else {
             container.innerHTML = cart.map(item => {
                 const title = item.title || item.name || "Товар";
                 const qty = Number(item.quantity) || 1;
-                const subtotal = item.price * qty;
-                return `<p>🎸 ${title} × ${qty} — <span style="font-weight: bold;">${subtotal.toLocaleString('en-US')} $</span></p>`;
+                const subtotal = Number(item.price) * qty;
+                return `<p>🛍️ ${title} × ${qty} — <span style="font-weight: bold;">$${subtotal.toFixed(2)}</span></p>`;
             }).join('');
 
-            const total = cart.reduce((sum, item) => sum + item.price * (Number(item.quantity) || 1), 0);
-            document.getElementById('total-price').innerText = "Загальна сума: " + total.toLocaleString('en-US') + " $";
+            const total = cart.reduce((sum, item) => sum + Number(item.price) * (Number(item.quantity) || 1), 0);
+            document.getElementById('total-price').innerText = "Загальна сума: $" + total.toFixed(2);
         }
     </script>
 </body>
