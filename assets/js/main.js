@@ -25,6 +25,29 @@ let cart = (JSON.parse(localStorage.getItem("cart")) || []).map((item) => ({
 
 const container = document.querySelector(".products-grid");
 
+// 1. Окрема функція генерації карток товарів
+function renderProducts(productsToDisplay) {
+  if (!container) return;
+
+  if (!productsToDisplay || productsToDisplay.length === 0) {
+    container.innerHTML = `<p class="no-products">Товарів не знайдено</p>`;
+    return;
+  }
+
+  container.innerHTML = productsToDisplay
+    .map(
+      (product) => `
+        <article class="product-card" draggable="true" data-id="${product.id}">
+            <img src="${product.image}" alt="${product.title}" class="product-img" draggable="false">
+            <h3 class="product-name">${product.title}</h3>
+            <p class="product-price">$${Number(product.price).toFixed(2)}</p>
+            <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
+        </article>
+    `,
+    )
+    .join("");
+}
+
 // Справжнє завантаження товарів із публічного FakeStoreAPI
 async function fetchProducts() {
   try {
@@ -38,12 +61,9 @@ async function fetchProducts() {
 
     // 3. Розпаковуємо тіло відповіді з JSON у звичайний масив JavaScript
     const realProducts = await response.json();
-
-    // console.log("Дані з сервера:", realProducts);
     return realProducts;
   } catch (error) {
     console.error("Помилка завантаження товарів:", error.message);
-    // Прокидаємо помилку далі, щоб спінер зник і користувач побачив повідомлення
     throw error;
   }
 }
@@ -53,16 +73,13 @@ if (container) {
   container.addEventListener("click", (event) => {
     // Якщо клік був на елементі з класом 'btn-buy'
     if (event.target.classList.contains("btn-buy")) {
-      // 1. Отримуємо ID товару з data-атрибута кнопки (рядок конвертуємо в число)
       const productId = Number(event.target.dataset.id);
       console.log("Клік по товару з ID:", productId);
 
-      // 2. Шукаємо весь об'єкт товару в завантаженому масиві `globalStoreProducts`
       const selectedProduct = globalStoreProducts.find(
         (p) => p.id === productId,
       );
 
-      // 3. Додаємо в Кошик
       if (selectedProduct) {
         addToCart(selectedProduct);
       }
@@ -73,7 +90,6 @@ if (container) {
   container.addEventListener("dragstart", (event) => {
     const card = event.target.closest(".product-card");
     if (card) {
-      // Зберігаємо ID товару в буфер обміну Drag-and-Drop
       event.dataTransfer.setData("text/plain", card.dataset.id);
       card.classList.add("dragging");
     }
@@ -87,43 +103,53 @@ if (container) {
   });
 }
 
+// Живий пошук товарів по каталогу (подія input + trim/toLowerCase + filter/includes)
+const searchInput = document.getElementById("searchInput");
+const searchResultCount = document.getElementById("searchResultCount");
+
+if (searchInput) {
+  searchInput.addEventListener("input", (event) => {
+    // 1. Нормалізація введеного тексту
+    const searchQuery = event.target.value.trim().toLowerCase();
+
+    // 2. Декларативна фільтрація масиву товарів за назвою
+    const matchedProducts = globalStoreProducts.filter((product) =>
+      product.title.toLowerCase().includes(searchQuery),
+    );
+
+    // 3. Відображення кількості знайдених збігів
+    if (searchResultCount) {
+      if (searchQuery.length > 0) {
+        searchResultCount.textContent = `Знайдено товарів: ${matchedProducts.length}`;
+      } else {
+        searchResultCount.textContent = "";
+      }
+    }
+
+    // 4. Перемальовуємо вітрину каталогу
+    renderProducts(matchedProducts);
+  });
+}
+
 async function initShop() {
   const loader = document.getElementById("loader");
   if (!container) return;
 
-  // 1. Показуємо спінер
   if (loader) {
     loader.classList.remove("hidden");
   }
   container.innerHTML = "";
 
   try {
-    // 2. Завантажуємо реальні товари з FakeStoreAPI
     const data = await fetchProducts();
     globalStoreProducts = data;
 
-    // 3. Сервер відповів (успіх) — ховаємо спінер
     if (loader) {
       loader.classList.add("hidden");
     }
 
-    // 4. Малюємо картки товарів із JSON-даних (з draggable="true" для Drag-and-Drop)
-    const htmlString = data
-      .map(
-        (product) => `
-        <article class="product-card" draggable="true" data-id="${product.id}">
-            <img src="${product.image}" alt="${product.title}" class="product-img" draggable="false">
-            <h3 class="product-name">${product.title}</h3>
-            <p class="product-price">$${Number(product.price).toFixed(2)}</p>
-            <button class="product-buy btn btn-buy" data-id="${product.id}">Buy</button>
-        </article>
-    `,
-      )
-      .join("");
-
-    container.innerHTML = htmlString;
+    renderProducts(data);
   } catch (error) {
-    // Якщо сталася помилка мережі або сервера
     if (loader) {
       loader.classList.add("hidden");
     }
@@ -132,21 +158,16 @@ async function initShop() {
 }
 
 function addToCart(product) {
-  // Перевіряємо (через метод find) чи існує вже такий товар
   const existingItem = cart.find((item) => item.id === product.id);
 
   if (existingItem) {
-    // Якщо товар вже в кошику, просто збільшуємо кількість у властивості `quantity`
     existingItem.quantity += 1;
   } else {
-    // Інакше додаємо новий об'єкт у масив, встановлюючи початкову кількість = 1 (Spread оператор)
     cart.push({ ...product, quantity: 1 });
   }
 
-  // Зберігаємо оновлений кошик у localStorage
   localStorage.setItem("cart", JSON.stringify(cart));
-
-  updateUI(); // Викликаємо оновлення екрану
+  updateCartSummary();
 }
 
 function calculateTotal() {
@@ -156,19 +177,32 @@ function calculateTotal() {
   );
 }
 
-function updateUI() {
+// Агрегація кількості та суми кошика через reduce()
+function updateCartSummary() {
+  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+  const subtotalSum = calculateTotal();
+
   const cartCounter = document.querySelector(".cart-counter");
-  // Рахуємо загальну кількість товарів (включаючи > 1 одного типу)
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const modalTotalElement = document.getElementById("cartTotalSum");
 
   if (cartCounter) {
     cartCounter.textContent = totalItems;
+  }
+  if (modalTotalElement) {
+    modalTotalElement.textContent = subtotalSum.toFixed(2);
   }
 
   renderCartItems();
 
   console.log("Поточний кошик:", cart);
-  console.log("Загальна сума:", `$${calculateTotal().toFixed(2)}`);
+  console.log("Загальна сума:", `$${subtotalSum.toFixed(2)}`);
+
+  return subtotalSum;
+}
+
+// Збереження сумісності зі старою назвою функції
+function updateUI() {
+  return updateCartSummary();
 }
 
 // Логіка модального вікна кошика
@@ -226,7 +260,6 @@ if (closeBtn) {
   closeBtn.addEventListener("click", closeCartModal);
 }
 
-// Закриття кліком по темному фону (оверлею) повз вікно
 if (cartOverlay) {
   cartOverlay.addEventListener("click", (event) => {
     if (event.target === cartOverlay) {
@@ -235,7 +268,6 @@ if (cartOverlay) {
   });
 }
 
-// Закриття клавішею Escape
 document.addEventListener("keydown", (event) => {
   if (
     event.key === "Escape" &&
@@ -246,7 +278,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Делегування кліків на кнопках +/- всередині модального вікна
 if (cartItemsContainer) {
   cartItemsContainer.addEventListener("click", (event) => {
     const btn = event.target.closest(".qty-btn");
@@ -267,7 +298,136 @@ if (cartItemsContainer) {
     }
 
     localStorage.setItem("cart", JSON.stringify(cart));
-    updateUI();
+    updateCartSummary();
+  });
+}
+
+// Збір, санітизація та валідація форми оформлення замовлення (FormData + RegExp)
+const orderForm = document.getElementById("checkoutOrderForm");
+
+function validateCheckoutForm(name, phone, email) {
+  let isValid = true;
+
+  document.getElementById("nameError").textContent = "";
+  document.getElementById("phoneError").textContent = "";
+  document.getElementById("emailError").textContent = "";
+
+  // 1. Валідація ПІБ: щонайменше 2 слова та довжина від 5 символів
+  const words = name.split(" ").filter(Boolean);
+  if (words.length < 2 || name.length < 5) {
+    document.getElementById("nameError").textContent =
+      "Введіть повне ім'я та прізвище (щонайменше 2 слова).";
+    isValid = false;
+  }
+
+  // 2. Валідація українського мобільного номера через RegExp
+  const phonePattern = /^\+?380\d{9}$/;
+  if (!phonePattern.test(phone)) {
+    document.getElementById("phoneError").textContent =
+      "Введіть коректний номер у форматі +380XXXXXXXXX.";
+    isValid = false;
+  }
+
+  // 3. Валідація електронної пошти через RegExp
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailPattern.test(email)) {
+    document.getElementById("emailError").textContent =
+      "Введіть дійсну поштову адресу (наприклад, user@mail.com).";
+    isValid = false;
+  }
+
+  return isValid;
+}
+
+function completeCheckoutProcess(name, phone, email, promo) {
+  if (cart.length === 0) {
+    alert("Ваш кошик порожній! Спочатку додайте товари до кошика.");
+    return;
+  }
+
+  // 1. Базова вартість товарів через reduce()
+  const subtotal = cart.reduce(
+    (sum, item) => sum + Number(item.price) * item.quantity,
+    0,
+  );
+
+  // 2. Застосування знижки за промокодом SALE10 (10%)
+  let discountPercent = 0;
+  if (promo === "SALE10") {
+    discountPercent = 10;
+  }
+
+  const discountAmount = Number(
+    (subtotal * (discountPercent / 100)).toFixed(2),
+  );
+  const finalAmount = Math.max(
+    0,
+    Number((subtotal - discountAmount).toFixed(2)),
+  );
+
+  // 3. Формування підсумкового JSON-об'єкта замовлення
+  const orderData = {
+    customer: {
+      name,
+      phone,
+      email,
+    },
+    items: cart.map((item) => ({
+      id: item.id,
+      title: item.title,
+      quantity: item.quantity,
+      price: Number(item.price),
+      cost: Number((Number(item.price) * item.quantity).toFixed(2)),
+    })),
+    promoCode: promo || null,
+    discountAmount,
+    totalToPay: finalAmount,
+    createdAt: new Date().toISOString(),
+  };
+
+  console.log("Замовлення сформовано (JSON Payload):", orderData);
+  alert(
+    `Дякуємо, ${name}! Замовлення на суму $${finalAmount.toFixed(2)}${discountPercent ? ` (знижка ${discountPercent}%)` : ""} успішно прийнято.`,
+  );
+
+  // Очищаємо кошик, localStorage та скидаємо форму
+  cart = [];
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartSummary();
+  orderForm.reset();
+
+  if (typeof closeCartModal === "function") {
+    closeCartModal();
+  }
+}
+
+if (orderForm) {
+  orderForm.addEventListener("submit", (event) => {
+    // 1. Зупиняємо дефолтне перезавантаження сторінки
+    event.preventDefault();
+
+    // 2. Збираємо значення форми через FormData
+    const formData = new FormData(orderForm);
+
+    const rawName = formData.get("clientName") || "";
+    const rawPhone = formData.get("clientPhone") || "";
+    const rawEmail = formData.get("clientEmail") || "";
+    const rawPromo = formData.get("orderPromo") || "";
+
+    // 3. Санітизація та очищення введених даних методами рядків
+    const cleanName = rawName.trim().replace(/\s+/g, " ");
+    const cleanPhone = rawPhone.replaceAll(/[\s\(\)\-]/g, "");
+    const cleanEmail = rawEmail.trim().toLowerCase();
+    const cleanPromo = rawPromo.trim().toUpperCase();
+
+    // 4. Перевірка валідності даних
+    const isFormValid = validateCheckoutForm(cleanName, cleanPhone, cleanEmail);
+    if (!isFormValid) {
+      return;
+    }
+
+    // 5. Оформлення фінального замовлення
+    completeCheckoutProcess(cleanName, cleanPhone, cleanEmail, cleanPromo);
   });
 }
 
@@ -291,25 +451,21 @@ function renderFavorites() {
 }
 
 if (favoritesZone) {
-  // Дозволяємо кидання (без preventDefault подія drop не спрацює)
   favoritesZone.addEventListener("dragover", (event) => {
     event.preventDefault();
     favoritesZone.classList.add("drag-over");
   });
 
-  // Коли курсор залишає зону — прибираємо підсвітку
   favoritesZone.addEventListener("dragleave", (event) => {
     if (!favoritesZone.contains(event.relatedTarget)) {
       favoritesZone.classList.remove("drag-over");
     }
   });
 
-  // Обробка моменту "кидання" (відпускання миші)
   favoritesZone.addEventListener("drop", (event) => {
     event.preventDefault();
     favoritesZone.classList.remove("drag-over");
 
-    // Дістаємо збережений ID товару з буфера обміну
     const productId = Number(event.dataTransfer.getData("text/plain"));
     if (!productId) return;
 
@@ -325,7 +481,6 @@ if (favoritesZone) {
     }
   });
 
-  // Делегування кліку на кнопку видалення з улюбленого
   favoritesZone.addEventListener("click", (event) => {
     const removeBtn = event.target.closest(".fav-remove-btn");
     if (!removeBtn) return;
@@ -338,7 +493,7 @@ if (favoritesZone) {
 }
 
 renderFavorites();
-updateUI();
+updateCartSummary();
 initShop();
 
 const footerForm = document.querySelector(".footer-form");
